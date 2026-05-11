@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1F2A24" />
+
+  <title>Skincare & Supplements — Novique | Dermatologist-developed range</title>
+  <meta name="description" content="Browse the full Novique range — clinical skincare and longevity supplements developed in Poland. Vitamin C, retinol, peptides, NMN, marine collagen and more." />
+  <meta name="keywords" content="novique products, skincare poland, polish supplements, longevity, vitamin c serum, retinol, NMN, collagen peptides" />
+  <link rel="canonical" href="https://novique.pl/products.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Skincare & Supplements — Novique" />
+  <meta property="og:description" content="Clinical skincare and longevity supplements, developed in Poland." />
+  <meta property="og:url" content="https://novique.pl/products.html" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231F2A24'/%3E%3Ctext x='50%25' y='52%25' font-family='Georgia,serif' font-size='32' fill='%23B4986B' text-anchor='middle' dominant-baseline='middle'%3EN%3C/text%3E%3C/svg%3E" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Novique — Full collection",
+    "description": "Skincare and longevity supplements by Novique."
+  }
+  </script>
+</head>
+<body>
+  <div id="site-header" data-active="shop"></div>
+
+  <!-- Page intro -->
+  <section class="page-intro">
+    <div class="container-narrow">
+      <span class="eyebrow" data-i18n="plp.eyebrow"></span>
+      <h1 data-i18n="plp.title"></h1>
+      <p data-i18n="plp.subtitle"></p>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section style="padding-bottom: 6rem;">
+    <div class="container">
+      <div class="product-toolbar">
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all" data-i18n="plp.filter_all"></button>
+          <button class="filter-tab" data-filter="skincare" data-i18n="plp.filter_skincare"></button>
+          <button class="filter-tab" data-filter="supplements" data-i18n="plp.filter_supplements"></button>
+          <button class="filter-tab" data-filter="new" data-i18n="plp.filter_new"></button>
+          <button class="filter-tab" data-filter="bestseller" data-i18n="plp.filter_best"></button>
+        </div>
+        <select id="sort-select" class="sort-select">
+          <option value="featured" data-i18n="plp.sort_featured"></option>
+          <option value="price-asc" data-i18n="plp.sort_price_asc"></option>
+          <option value="price-desc" data-i18n="plp.sort_price_desc"></option>
+          <option value="rating" data-i18n="plp.sort_rating"></option>
+        </select>
+      </div>
+      <div id="products-grid" class="products-grid"></div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="js/translations.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let currentFilter = 'all';
+    let currentSort = 'featured';
+
+    function getFilteredProducts() {
+      let list = [...products];
+      if (currentFilter === 'skincare') list = list.filter(p => p.category === 'skincare');
+      else if (currentFilter === 'supplements') list = list.filter(p => p.category === 'supplements');
+      else if (currentFilter === 'new') list = list.filter(p => p.new);
+      else if (currentFilter === 'bestseller') list = list.filter(p => p.bestseller);
+
+      if (currentSort === 'price-asc') list.sort((a, b) => a.price - b.price);
+      else if (currentSort === 'price-desc') list.sort((a, b) => b.price - a.price);
+      else if (currentSort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+
+      return list;
+    }
+
+    function renderProductGrid() {
+      const grid = document.getElementById('products-grid');
+      if (!grid) return;
+      const list = getFilteredProducts();
+      grid.innerHTML = list.map(p => Novique.productCardHTML(p)).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Handle URL param ?cat=skincare
+      const params = new URLSearchParams(location.search);
+      const cat = params.get('cat');
+      if (cat === 'skincare' || cat === 'supplements') {
+        currentFilter = cat;
+        document.querySelectorAll('.filter-tab').forEach(t => {
+          t.classList.toggle('active', t.dataset.filter === cat);
+        });
+      }
+
+      renderProductGrid();
+
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentFilter = tab.dataset.filter;
+          renderProductGrid();
+        });
+      });
+
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        renderProductGrid();
+      });
+    });
+  </script>
+</body>
+</html>

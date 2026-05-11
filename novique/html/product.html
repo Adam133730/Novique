@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1F2A24" />
+
+  <title id="page-title">Product — Novique</title>
+  <meta id="page-desc" name="description" content="Clinical-grade skincare and supplements from Novique — developed in Poland." />
+  <link id="page-canonical" rel="canonical" href="https://novique.pl/product.html" />
+
+  <meta property="og:type" content="product" />
+  <meta id="og-title" property="og:title" content="Novique" />
+  <meta id="og-desc" property="og:description" content="" />
+  <meta id="og-image" property="og:image" content="" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231F2A24'/%3E%3Ctext x='50%25' y='52%25' font-family='Georgia,serif' font-size='32' fill='%23B4986B' text-anchor='middle' dominant-baseline='middle'%3EN%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="site-header" data-active="shop"></div>
+
+  <main class="product-detail">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html">Novique</a><span>/</span>
+        <a href="products.html" id="bc-shop">Shop</a><span>/</span>
+        <span id="bc-current"></span>
+      </nav>
+
+      <div class="product-detail-grid" id="product-content">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab-buttons">
+          <button class="tab-btn active" data-tab="description" data-i18n="pdp.tab_description"></button>
+          <button class="tab-btn" data-tab="ingredients" data-i18n="pdp.tab_ingredients"></button>
+          <button class="tab-btn" data-tab="how" data-i18n="pdp.tab_how"></button>
+          <button class="tab-btn" data-tab="reviews" data-i18n="pdp.tab_reviews"></button>
+        </div>
+        <div id="tab-description" class="tab-content active"></div>
+        <div id="tab-ingredients" class="tab-content"></div>
+        <div id="tab-how" class="tab-content"></div>
+        <div id="tab-reviews" class="tab-content"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Related products -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow" data-i18n="best.eyebrow"></span>
+        <h2 data-pl="Klienci kupują również" data-en="Customers also buy">Customers also buy</h2>
+      </div>
+      <div id="related-grid" class="products-grid"></div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="js/translations.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let currentProduct = null;
+    let currentImageIdx = 0;
+
+    function getProductFromURL() {
+      const params = new URLSearchParams(location.search);
+      const id = params.get('id') || products[0].id;
+      return products.find(p => p.id === id) || products[0];
+    }
+
+    function renderProductDetail() {
+      currentProduct = currentProduct || getProductFromURL();
+      const p = currentProduct;
+      const lang = Novique.state.lang;
+      const stars = '★'.repeat(Math.round(p.rating)) + '☆'.repeat(5 - Math.round(p.rating));
+      const cat = lang === 'pl' ? (p.category === 'skincare' ? 'Pielęgnacja' : 'Suplementy') : (p.category === 'skincare' ? 'Skincare' : 'Supplements');
+
+      // Meta tags
+      document.title = `${p.name[lang]} — Novique`;
+      document.getElementById('page-desc').setAttribute('content', p.shortDesc[lang]);
+      document.getElementById('page-canonical').setAttribute('href', `https://novique.pl/product.html?id=${p.id}`);
+      document.getElementById('og-title').setAttribute('content', p.name[lang]);
+      document.getElementById('og-desc').setAttribute('content', p.shortDesc[lang]);
+      document.getElementById('og-image').setAttribute('content', p.images[0]);
+      document.documentElement.lang = lang;
+
+      // Structured data
+      const existing = document.getElementById('ld-product');
+      if (existing) existing.remove();
+      const ld = document.createElement('script');
+      ld.id = 'ld-product';
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({
+        "@context": "https://schema.org/",
+        "@type": "Product",
+        "name": p.name[lang],
+        "image": p.images,
+        "description": p.shortDesc[lang],
+        "brand": { "@type": "Brand", "name": "Novique" },
+        "offers": {
+          "@type": "Offer",
+          "url": `https://novique.pl/product.html?id=${p.id}`,
+          "priceCurrency": "PLN",
+          "price": p.price,
+          "availability": "https://schema.org/InStock"
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": p.rating,
+          "reviewCount": p.reviewCount
+        }
+      });
+      document.head.appendChild(ld);
+
+      // Breadcrumb
+      document.getElementById('bc-shop').textContent = lang === 'pl' ? 'Sklep' : 'Shop';
+      document.getElementById('bc-current').textContent = p.name[lang];
+
+      // Main content
+      const reviewWord = (n) => lang === 'pl' ? (n === 1 ? 'opinia' : 'opinii') : (n === 1 ? 'review' : 'reviews');
+      const content = document.getElementById('product-content');
+      content.innerHTML = `
+        <div class="product-gallery">
+          <div class="product-main-image">
+            <img id="main-img" src="${p.images[currentImageIdx]}" alt="${p.name[lang]}" />
+          </div>
+          <div class="product-thumbs">
+            ${p.images.map((img, i) => `
+              <div class="product-thumb ${i === currentImageIdx ? 'active' : ''}" data-idx="${i}">
+                <img src="${img}" alt="" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="product-info">
+          <div class="product-category">${cat}</div>
+          <h1>${p.name[lang]}</h1>
+          <div class="product-rating">
+            <span class="stars">${stars}</span>
+            <span>${p.rating}</span>
+            <span style="color: var(--ink-muted);">· ${p.reviewCount} ${reviewWord(p.reviewCount)}</span>
+          </div>
+          <div class="product-detail-price">${Novique.formatPrice(p.price)} <small>/ ${p.volume}</small></div>
+          <div class="product-volume">${p.volume}</div>
+          <p class="product-short-desc">${p.shortDesc[lang]}</p>
+
+          <div class="qty-add">
+            <div class="qty-selector">
+              <button id="qty-minus" aria-label="−">−</button>
+              <input id="qty-input" type="number" value="1" min="1" max="99" aria-label="${Novique.t('pdp.quantity')}" />
+              <button id="qty-plus" aria-label="+">+</button>
+            </div>
+            <button id="add-to-cart" class="btn btn-primary" style="flex: 1;" data-i18n="pdp.add_to_cart">${Novique.t('pdp.add_to_cart')}</button>
+          </div>
+
+          <div class="product-meta">
+            <div class="product-meta-item">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span data-i18n="pdp.in_stock">${Novique.t('pdp.in_stock')}</span>
+            </div>
+            <div class="product-meta-item">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+              <span data-i18n="pdp.shipping">${Novique.t('pdp.shipping')}</span>
+            </div>
+            <div class="product-meta-item">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+              <span data-i18n="pdp.returns">${Novique.t('pdp.returns')}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Tabs content
+      document.getElementById('tab-description').innerHTML = `<p>${p.description[lang]}</p>`;
+      document.getElementById('tab-ingredients').innerHTML = `
+        <h4 data-pl="Kluczowe składniki" data-en="Key ingredients">${lang === 'pl' ? 'Kluczowe składniki' : 'Key ingredients'}</h4>
+        <ul>${p.ingredients[lang].map(i => `<li>${i}</li>`).join('')}</ul>
+      `;
+      document.getElementById('tab-how').innerHTML = `<p>${p.howTo[lang]}</p>`;
+      const reviewsHTML = p.reviews.map(r => `
+        <div class="review-item">
+          <div class="review-head">
+            <strong>${r.name}</strong>
+            <span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+          </div>
+          <div class="review-meta">${r.city} · ${r.date}</div>
+          <p class="review-text">${r.text[lang]}</p>
+        </div>
+      `).join('');
+      document.getElementById('tab-reviews').innerHTML = reviewsHTML || `<p>${lang === 'pl' ? 'Brak opinii.' : 'No reviews yet.'}</p>`;
+
+      // Bind thumbnail clicks
+      document.querySelectorAll('.product-thumb').forEach(t => {
+        t.addEventListener('click', () => {
+          currentImageIdx = parseInt(t.dataset.idx);
+          document.querySelectorAll('.product-thumb').forEach(x => x.classList.remove('active'));
+          t.classList.add('active');
+          document.getElementById('main-img').src = p.images[currentImageIdx];
+        });
+      });
+
+      // Bind qty + add to cart
+      const qtyInput = document.getElementById('qty-input');
+      document.getElementById('qty-minus').addEventListener('click', () => {
+        qtyInput.value = Math.max(1, parseInt(qtyInput.value || 1) - 1);
+      });
+      document.getElementById('qty-plus').addEventListener('click', () => {
+        qtyInput.value = Math.min(99, parseInt(qtyInput.value || 1) + 1);
+      });
+      document.getElementById('add-to-cart').addEventListener('click', () => {
+        Novique.addToCart(p.id, parseInt(qtyInput.value || 1));
+      });
+
+      // Apply translated headings on second tab
+      document.querySelector('[data-pl][data-en]')?.querySelectorAll('h2,h4').forEach(el => {
+        const t = el.getAttribute(`data-${lang}`);
+        if (t) el.textContent = t;
+      });
+      document.querySelectorAll('[data-pl][data-en]').forEach(el => {
+        const t = el.getAttribute(`data-${lang}`);
+        if (t) el.textContent = t;
+      });
+    }
+
+    function renderRelated() {
+      const grid = document.getElementById('related-grid');
+      if (!grid || !currentProduct) return;
+      const related = products
+        .filter(p => p.id !== currentProduct.id && p.category === currentProduct.category)
+        .slice(0, 4);
+      grid.innerHTML = related.map(p => Novique.productCardHTML(p)).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      currentProduct = getProductFromURL();
+      renderProductDetail();
+      renderRelated();
+
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Re-render on lang change
+      const origApply = Novique.applyLanguage.bind(Novique);
+      Novique.applyLanguage = function(lang) {
+        origApply(lang);
+        renderProductDetail();
+        renderRelated();
+      };
+    });
+  </script>
+</body>
+</html>
